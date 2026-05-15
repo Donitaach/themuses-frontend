@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap');
+@import './base.css';
+@import "tailwindcss";
+@theme{
+  --color-primary: #0A0F2C;
+  --color-secondary: #C0C0C0;
+  --color-light: #FFFFFF;
+  --color-accent: #F7E7CE;
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #3b82f6;
+
+  --font-playfair: "Playfair Display", serif;
+  --font-raleway: "Raleway", sans-serif;
+}
+
