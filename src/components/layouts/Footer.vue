@@ -21,11 +21,9 @@
 
       <!-- Link navigasi footer -->
       <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-300">
-        <a href="#" class="hover:text-white transition">Homepage</a>
-        <a href="#" class="hover:text-white transition">Catalog</a>
-        <a href="#" class="hover:text-white transition">About Us</a>
-        <a href="#" class="hover:text-white transition">Contact Us</a>
-        <a href="#" class="hover:text-white transition">Cart</a>
+        <router-link to="/" class="hover:text-white transition">Home</router-link>
+        <router-link to="/katalog"class="hover:text-white transition">Catalog</router-link>
+        <router-link to="/about" class="hover:text-white transition">About Us</router-link>
       </nav>
 
       <!-- Ikon sosial media -->

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useProductStore } from '@/stores/productStore'
 import { useCartStore } from '@/stores/cartStore'
 
 const route = useRoute()
+const router = useRouter()
 const productStore = useProductStore()
 const cartStore = useCartStore()
 
@@ -18,10 +19,20 @@ const formatPrice = (value: number) => {
 
 // Fungsi Tambah ke Keranjang terintegrasi ke Store
 const handleAddToCart = async () => {
-  if (!product.value) return
+  if (!product.value) return false
   const res = await cartStore.addToCart(product.value)
   if (!res.success) {
     alert(res.message)
+    return false
+  }
+  return true
+}
+
+// Fungsi Amankan Pembelian (Langsung menuju halaman checkout)
+const handleSecurePurchase = async () => {
+  const isAdded = await handleAddToCart()
+  if (isAdded) {
+    router.push('/checkout')
   }
 }
 
@@ -34,11 +45,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- Main Container: Centered Layout -->
   <main v-if="product" class="min-h-[calc(100vh-80px)] bg-[#FDFDFD] font-raleway flex items-center justify-center p-6 md:p-12">
     <div class="max-w-5xl w-full bg-white shadow-[0_40px_100px_rgba(0,0,0,0.02)] rounded-[40px] p-8 md:p-16 relative overflow-hidden">
       
-      <!-- Back Button -->
       <nav class="mb-12">
         <router-link to="/katalog" class="group inline-flex items-center text-primary/40 hover:text-primary transition-all duration-300">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -49,7 +58,6 @@ onMounted(async () => {
       </nav>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-        <!-- Image Section -->
         <div class="flex justify-center">
           <div class="relative w-full max-w-[380px] lg:max-w-none shadow-[0_20px_60px_rgba(0,0,0,0.06)] rounded-3xl overflow-hidden group">
             <div class="aspect-[4/5] overflow-hidden bg-gray-50">
@@ -58,14 +66,15 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Detail Section -->
         <div class="space-y-10">
           <div class="space-y-4">
             <div class="flex items-center gap-3">
               <span class="w-8 h-[1px] bg-accent"></span>
               <p class="text-[10px] font-bold tracking-[0.5em] text-accent uppercase">{{ product.gemstone }} Edition</p>
             </div>
-            <h1 class="font-playfair text-4xl lg:text-6xl text-primary font-medium leading-[1.1] tracking-tight">{{ product.name }}</h1>
+            <h1 class="font-playfair text-4xl lg:text-6xl text-primary font-medium leading-[1.1] tracking-tight">
+              {{ product.name }}
+            </h1>
           </div>
 
           <div class="font-playfair text-primary border-b border-secondary/10 pb-8">
@@ -74,12 +83,11 @@ onMounted(async () => {
             </span>
           </div>
 
-          <!-- Specs Matrix -->
           <div class="grid grid-cols-2 gap-y-8 gap-x-12">
             <div v-for="(label, key) in { Material: 'material', Stone: 'gemstone', Size: 'size', Weight: 'weight' }" :key="key">
               <p class="text-secondary text-[9px] uppercase tracking-[0.2em] font-bold opacity-50">{{ key }}</p>
               <p class="text-primary text-[13px] font-semibold tracking-wide uppercase">
-                {{ key === 'Weight' ? product.weight + 'g' : (product[label] === '-' ? 'Universal' : product[label]) }}
+                {{ key === 'Weight' ? product.weight + 'g' : (product[label as keyof typeof product] === '-' ? 'Universal' : product[label as keyof typeof product]) }}
               </p>
             </div>
           </div>
@@ -89,10 +97,16 @@ onMounted(async () => {
           </p>
 
           <div class="flex gap-4 pt-6">
-            <button @click="handleAddToCart" class="flex-1 py-5 rounded-full border border-primary/10 text-primary font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-secondary/5 transition-all active:scale-95 cursor-pointer">
+            <button 
+              @click="handleAddToCart" 
+              class="flex-1 py-5 rounded-full border border-primary/10 text-primary font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-secondary/5 transition-all active:scale-95 cursor-pointer"
+            >
               Add to Cart
             </button>
-            <button class="flex-[1.8] py-5 rounded-full bg-primary text-white font-bold text-[10px] uppercase tracking-[0.3em] hover:shadow-xl transition-all active:scale-95">
+            <button 
+              @click="handleSecurePurchase" 
+              class="flex-[1.8] py-5 rounded-full bg-primary text-white font-bold text-[10px] uppercase tracking-[0.3em] hover:shadow-xl transition-all active:scale-95 cursor-pointer"
+            >
               Secure Purchase
             </button>
           </div>
@@ -101,7 +115,6 @@ onMounted(async () => {
     </div>
   </main>
 
-  <!-- Loading State -->
   <div v-else class="min-h-screen flex items-center justify-center bg-[#FDFDFD]">
     <p class="font-playfair text-primary/40 text-[10px] tracking-[0.5em] uppercase italic animate-pulse">Curating Details</p>
   </div>

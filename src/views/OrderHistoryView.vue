@@ -8,8 +8,10 @@ const router = useRouter()
 const authStore = useAuthStore()
 const orderStore = useOrderStore()
 
-// State untuk pencarian
+// State untuk pencarian & navigasi halaman
 const searchQuery = ref('')
+const currentPage = ref(1)
+const itemsPerPage = 3 // Membatasi hanya 3 item per halaman
 
 onMounted(async () => {
   await orderStore.getOrders()
@@ -29,6 +31,23 @@ const filteredOrders = computed(() => {
   })
 })
 
+// Logika Pagination (Membatasi hanya 3 item per halaman)
+const paginatedOrders = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage
+  const end = start + itemsPerPage
+  return filteredOrders.value.slice(start, end)
+})
+
+// Menghitung total halaman
+const totalPages = computed(() => {
+  return Math.ceil(filteredOrders.value.length / itemsPerPage)
+})
+
+// Reset halaman ke 1 jika user mengetik di pencarian
+const handleSearchInput = () => {
+  currentPage.value = 1
+}
+
 const logout = async () => {
   await authStore.logout()
   router.push('/login')
@@ -45,136 +64,161 @@ const getStatusColor = (status: string) => {
 </script>
 
 <template>
-  <div class="h-screen bg-[#FBFBFB] flex overflow-hidden font-raleway text-slate-800">
-    
-    <!-- SIDEBAR -->
-    <aside class="w-80 bg-primary text-white flex flex-col justify-between p-12 shrink-0">
-      <div>
-        <button
-          @click="router.push('/')"
-          class="text-[10px] tracking-[0.4em] opacity-40 hover:opacity-100 transition uppercase mb-16 block text-left"
-        >
-          ← Home
-        </button>
+<div
+  class="
+    min-h-screen
+    bg-[#FBFBFB]
+    flex
+    flex-col
+    lg:flex-row
+    font-raleway
+    text-slate-800
+  "
+>
 
-        <div class="mb-20">
-          <h1 class="font-playfair text-4xl tracking-tight leading-none mb-3 italic">
-            The Muses
-          </h1>
-          <p class="text-[10px] tracking-[0.5em] uppercase opacity-40">
-            Fine Jewelry
-          </p>
+  <aside
+    class="w-full lg:w-[300px] lg:h-screen bg-primary text-white flex flex-col md:flex-row lg:flex-col justify-between items-start md:items-center lg:items-start gap-8 md:gap-4 px-6 py-8 md:px-8 lg:px-10 lg:py-14 shrink-0 border-b lg:border-b-0 lg:border-r border-white/5"
+  >
+    <div class="w-full flex flex-col md:flex-row lg:flex-col md:items-center lg:items-start md:justify-between lg:justify-start md:gap-8">
+      <button @click="router.back()" class="text-[10px] tracking-[0.4em] opacity-40 hover:opacity-100 transition uppercase block text-left mb-6 md:mb-0 lg:mb-10 cursor-pointer">
+        ← Back
+      </button>
+
+      <div class="mb-8 md:mb-0 lg:mb-16">
+        <h1 class="font-playfair text-3xl lg:text-4xl leading-none mb-2">The Muses</h1>
+        <p class="text-[9px] tracking-[0.5em] uppercase opacity-40">Fine Jewelry</p>
+      </div>
+
+      <nav class="flex md:flex-row lg:flex-col gap-8 md:gap-10 mt-2 md:mt-0 lg:mt-10">
+        <router-link to="/profile" class="block opacity-30 hover:opacity-100 transition">
+          <p class="text-[9px] uppercase tracking-[0.3em] mb-1 lg:mb-3">01</p>
+          <span class="text-lg lg:text-xl font-light tracking-[0.1em]">Profile</span>
+        </router-link>
+        <div class="group cursor-default">
+          <p class="text-[9px] uppercase tracking-[0.3em] text-accent/60 mb-1 lg:mb-3">02</p>
+          <span class="text-lg lg:text-xl font-light tracking-[0.1em] border-b border-accent pb-1 lg:pb-2">Orders</span>
+        </div>
+      </nav>
+    </div>
+
+    <button @click="logout" class="flex items-center gap-4 hover:opacity-80 transition mt-4 md:mt-0 lg:mt-16 pt-4 md:pt-0 lg:pt-8 w-full md:w-auto border-t md:border-t-0 lg:border-t border-white/10 cursor-pointer">
+      <div class="w-8 lg:w-10 h-[1px] bg-red-500/50 hidden sm:block" />
+      <span class="text-[10px] uppercase tracking-[0.4em] text-red-500 font-bold">Logout</span>
+    </button>
+  </aside>
+
+  <main class="flex-1 overflow-y-auto px-6 py-8 sm:px-8 lg:px-20 lg:py-16">
+    <div class="max-w-6xl mx-auto">
+
+      <header class="flex flex-col lg:flex-row justify-between gap-6 mb-10">
+        <div>
+          <h2 class="text-3xl lg:text-5xl font-playfair text-primary italic mb-2">Order History</h2>
+          <p class="text-sm text-secondary">Review and track your purchases</p>
         </div>
 
-        <nav class="space-y-16">
-          <router-link to="/profile" class="group cursor-pointer opacity-30 hover:opacity-100 transition block">
-            <p class="text-[10px] uppercase tracking-[0.3em] mb-4">01</p>
-            <span class="text-xl font-light tracking-[0.1em]">Profile</span>
-          </router-link>
+        <div class="relative">
+          <input
+            v-model="searchQuery"
+            @input="handleSearchInput"
+            type="text"
+            placeholder="Search orders..."
+            class="w-full lg:w-72 bg-white rounded-full border border-slate-200 py-4 pl-12 pr-6 text-sm outline-none focus:border-primary shadow-sm"
+          />
+          <svg class="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </header>
 
-          <div class="group cursor-pointer">
-            <p class="text-[10px] uppercase tracking-[0.3em] text-accent/60 mb-4">02</p>
-            <span class="text-xl font-light tracking-[0.1em] border-b border-accent pb-2">
-              Orders
+      <div class="lg:hidden space-y-5">
+        <div
+          v-for="(order, index) in paginatedOrders"
+          :key="order.id"
+          class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 select-none"
+        >
+          <div class="flex justify-between items-center mb-4">
+            <p class="font-mono text-sm font-semibold">
+              #{{ filteredOrders.length - ((currentPage - 1) * itemsPerPage + index) }}
+            </p>
+            <span :class="['px-3 py-1 rounded-full text-[10px] font-bold', getStatusColor(order.status)]">
+              {{ order.status }}
             </span>
           </div>
-        </nav>
-      </div>
 
-      <button @click="logout" class="flex items-center gap-4 group hover:opacity-80 transition mb-4">
-        <div class="w-8 h-[1px] bg-red-500/50 group-hover:w-12 transition-all"></div>
-        <span class="text-[11px] uppercase tracking-[0.4em] text-red-500 font-bold">Logout</span>
-      </button>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 overflow-y-auto p-16 lg:p-24">
-      <div class="max-w-5xl">
-        <header class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            <h2 class="text-4xl font-playfair text-primary mb-2">Order History</h2>
-            <p class="text-secondary text-sm">Review and track your fine jewelry purchases</p>
+          <div class="mb-4">
+            <p class="text-sm font-medium mb-1 text-slate-700">{{ order.items[0]?.product?.name || 'Unknown Item' }}</p>
+            <p class="text-xs text-slate-400">{{ new Date(order.created_at).toLocaleDateString() }}</p>
           </div>
 
-          <!-- SEARCH INPUT -->
-          <div class="relative group">
-            <input 
-              v-model="searchQuery"
-              type="text" 
-              placeholder="Search orders..."
-              class="bg-white border border-secondary/10 rounded-full py-3 px-6 pl-12 text-xs focus:outline-none focus:border-accent transition w-full md:w-64 shadow-sm"
-            >
-            <svg class="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-secondary/40 group-focus-within:text-accent transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-        </header>
-
-        <!-- TABLE SECTION -->
-        <div class="bg-white rounded-3xl border border-secondary/10 shadow-sm overflow-hidden">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/50 border-b border-secondary/10">
-                <th class="py-6 px-8 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Order ID</th>
-                <th class="py-6 px-8 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Date</th>
-                <th class="py-6 px-8 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Items</th>
-                <th class="py-6 px-8 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Total</th>
-                <th class="py-6 px-8 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-secondary/5">
-              <tr 
-                v-for="order in filteredOrders" 
-                :key="order.id" 
-                @click="router.push(`/orders/${order.id}`)"
-                class="hover:bg-slate-50/30 transition cursor-pointer"
-              >
-                <td class="py-6 px-8 font-mono text-xs text-primary italic">#{{ order.id.toString().slice(-6).toUpperCase() }}</td>
-                <td class="py-6 px-8 text-sm text-slate-500">{{ new Date(order.created_at).toLocaleDateString() }}</td>
-                <td class="py-6 px-8">
-                  <div class="text-sm">
-                    {{ order.items[0]?.product?.name }}
-                    <span v-if="order.items.length > 1" class="text-[10px] text-accent font-bold ml-1">
-                      +{{ order.items.length - 1 }} more
-                    </span>
-                  </div>
-                </td>
-                <td class="py-6 px-8 text-sm font-bold text-primary">
-                  Rp {{ order.total_price.toLocaleString() }}
-                </td>
-                <td class="py-6 px-8">
-                  <span :class="['px-3 py-1 rounded-full text-[10px] font-bold tracking-wider', getStatusColor(order.status)]">
-                    {{ order.status }}
-                  </span>
-                </td>
-              </tr>
-
-              <!-- EMPTY STATE / NOT FOUND -->
-              <tr v-if="filteredOrders.length === 0">
-                <td colspan="5" class="py-20 text-center">
-                  <p class="text-secondary opacity-40 italic tracking-widest">
-                    {{ searchQuery ? 'No matches found for "' + searchQuery + '"' : 'No orders found yet.' }}
-                  </p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <p class="font-bold text-primary text-right">
+            Rp {{ order.total_price.toLocaleString() }}
+          </p>
         </div>
       </div>
-    </main>
 
-  </div>
+      <div class="hidden lg:block bg-white rounded-[2rem] shadow-sm overflow-hidden border border-slate-100">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-100">
+              <th class="py-6 px-8 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Order No</th>
+              <th class="py-6 px-8 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Date</th>
+              <th class="py-6 px-8 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Items</th>
+              <th class="py-6 px-8 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Total</th>
+              <th class="py-6 px-8 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(order, index) in paginatedOrders"
+              :key="order.id"
+              class="border-b border-slate-100/80 transition-colors last:border-none select-none"
+            >
+              <td class="py-6 px-8 font-medium">
+                #{{ filteredOrders.length - ((currentPage - 1) * itemsPerPage + index) }}
+              </td>
+              <td class="py-6 px-8 text-slate-500">{{ new Date(order.created_at).toLocaleDateString() }}</td>
+              <td class="py-6 px-8 font-medium text-slate-700">
+                {{ order.items[0]?.product?.name || 'Unknown Item' }}
+              </td>
+              <td class="py-6 px-8 font-bold text-primary">Rp {{ order.total_price.toLocaleString() }}</td>
+              <td class="py-6 px-8">
+                <span :class="['px-3 py-1 rounded-full text-[10px] font-bold inline-block', getStatusColor(order.status)]">
+                  {{ order.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="totalPages > 1" class="flex items-center justify-between mt-8 px-4">
+        <p class="text-xs text-slate-400">
+          Showing Page {{ currentPage }} of {{ totalPages }}
+        </p>
+        <div class="flex items-center gap-2">
+          <button
+            @click="currentPage--"
+            :disabled="currentPage === 1"
+            class="p-2 rounded-full border border-slate-200 bg-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 active:scale-95 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          
+          <button
+            @click="currentPage++"
+            :disabled="currentPage === totalPages"
+            class="p-2 rounded-full border border-slate-200 bg-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 active:scale-95 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
 </template>
-
-<style scoped>
-main::-webkit-scrollbar {
-  width: 4px;
-}
-main::-webkit-scrollbar-track {
-  background: transparent;
-}
-main::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
-  border-radius: 10px;
-}
-</style>

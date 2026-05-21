@@ -1,21 +1,30 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// views
+// Views - Public Routes (Static Import)
 import HomeView from '@/views/HomeView.vue'
 import AboutView from '@/views/AboutView.vue'
 import CatalogView from '@/views/CatalogView.vue'
 import ProductDetailView from '@/views/ProductDetail.vue'
 import PaymentSuccessView from '@/views/PaymentSuccessView.vue'
-import OrderHistoryView from '@/views/OrderHistoryView.vue'
 
-// auth store
+// Views - Auth Routes (Static Import)
+import LoginView from '@/views/LoginView.vue'
+import RegisterView from '@/views/RegisterView.vue'
+
+// Views - Private Routes (Static Import)
+// Dipindahkan ke atas agar navigasi middleware beforeEach tidak stuck/membeku
+import CartView from '@/views/CartView.vue'
+import CheckoutView from '@/views/CheckoutView.vue'
+import OrderHistoryView from '@/views/OrderHistoryView.vue'
+import ProfileView from '@/views/ProfileView.vue'
+
+// Auth Store
 import { useAuthStore } from '@/stores/auth'
 
 /**
- * routes
+ * Routes Configuration
  */
 const routes = [
-
   /**
    * HOME
    */
@@ -58,7 +67,7 @@ const routes = [
   {
     path: '/signin',
     name: 'signin',
-    component: () => import('@/views/LoginView.vue')
+    component: LoginView
   },
 
   /**
@@ -67,71 +76,61 @@ const routes = [
   {
     path: '/signup',
     name: 'signup',
-    component: () => import('@/views/RegisterView.vue')
+    component: RegisterView
   },
 
   /**
-   * CART
-   * PRIVATE ROUTE
+   * CART (PRIVATE)
    */
   {
     path: '/cart',
     name: 'cart',
-
-    component: () => import('@/views/CartView.vue'),
-
+    component: CartView,
     meta: {
       requiresAuth: true
     }
   },
 
+  /**
+   * PAYMENT SUCCESS
+   */
   {
-  path: '/payment-success',
-
-  name: 'payment-success',
-
-  component:
-    PaymentSuccessView
+    path: '/payment-success',
+    name: 'payment-success',
+    component: PaymentSuccessView
   },
 
   /**
-   * CHECKOUT
-   * PRIVATE ROUTE
+   * CHECKOUT (PRIVATE)
    */
   {
     path: '/checkout',
     name: 'checkout',
-
-    component: () => import('@/views/CheckoutView.vue'),
-
+    component: CheckoutView,
     meta: {
       requiresAuth: true
     }
   },
 
+  /**
+   * ORDERS HISTORY (PRIVATE)
+   */
   {
-  path: '/orders',
-
-  name: 'orders',
-
-  component:
-    OrderHistoryView,
-
-  meta: {
-    requiresAuth: true
-  }
-},
+    path: '/orders',
+    name: 'orders',
+    component: OrderHistoryView,
+    meta: {
+      requiresAuth: true
+    }
+  },
 
   /**
-   * PROFILE
-   * PRIVATE ROUTE
+   * PROFILE (PRIVATE)
    */
   {
     path: '/profile',
     name: 'profile',
-
-    component: () => import('@/views/ProfileView.vue'),
-
+    component: ProfileView,
     meta: {
       requiresAuth: true
     }
@@ -139,37 +138,29 @@ const routes = [
 ]
 
 /**
- * create router
+ * Create Router Instance
  */
 const router = createRouter({
-
-  // history mode
   history: createWebHistory(),
-
-  // routes
   routes
 })
 
 /**
- * middleware auth
+ * Navigation Guard (Auth Middleware)
  */
-router.beforeEach((to) => {
-
-  // auth store
+router.beforeEach((to, from, next) => {
   const auth = useAuthStore()
 
   /**
-   * kalau route private
-   * tapi belum login
+   * Jika rute membutuhkan login tapi user belum terautentikasi
    */
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-
-    // redirect login
-    return '/signin'
+    // Alihkan paksa ke halaman login
+    next({ name: 'signin' })
+  } else {
+    // Izinkan melanjutkan navigasi ke halaman tujuan
+    next()
   }
-
-  // lanjut route
-  return true
 })
 
 export default router

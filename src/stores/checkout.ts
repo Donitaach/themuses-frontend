@@ -5,12 +5,20 @@ import { ref } from 'vue'
 |--------------------------------------------------------------------------
 | API SERVICE
 |--------------------------------------------------------------------------
-|
-| Axios instance untuk request ke backend Laravel
-|
 */
 
 import api from '@/services/api'
+
+/*
+|--------------------------------------------------------------------------
+| TYPES
+|--------------------------------------------------------------------------
+*/
+
+import type {
+  CheckoutForm,
+  CheckoutResponse
+} from '@/types/checkout'
 
 export const useCheckoutStore = defineStore(
   'checkout',
@@ -28,35 +36,15 @@ export const useCheckoutStore = defineStore(
     |--------------------------------------------------------------------------
     | CHECKOUT
     |--------------------------------------------------------------------------
-    |
-    | Flow:
-    | 1. Kirim payload checkout ke backend
-    | 2. Backend create order
-    | 3. Backend create invoice xendit
-    | 4. Backend return invoice_url
-    | 5. Redirect user ke halaman payment xendit
-    |
     */
 
     const checkout = async (
-      payload: any
+      payload: CheckoutForm
     ) => {
-
-      /*
-      |--------------------------------------------------------------------------
-      | START LOADING
-      |--------------------------------------------------------------------------
-      */
 
       loading.value = true
 
       try {
-
-        /*
-        |--------------------------------------------------------------------------
-        | DEBUG PAYLOAD
-        |--------------------------------------------------------------------------
-        */
 
         console.log(
           'CHECKOUT PAYLOAD',
@@ -70,16 +58,10 @@ export const useCheckoutStore = defineStore(
         */
 
         const response =
-          await api.post(
+          await api.post<CheckoutResponse>(
             '/checkout',
             payload
           )
-
-        /*
-        |--------------------------------------------------------------------------
-        | DEBUG RESPONSE
-        |--------------------------------------------------------------------------
-        */
 
         console.log(
           'CHECKOUT RESPONSE',
@@ -88,7 +70,7 @@ export const useCheckoutStore = defineStore(
 
         /*
         |--------------------------------------------------------------------------
-        | VALIDASI INVOICE URL
+        | VALIDATE INVOICE URL
         |--------------------------------------------------------------------------
         */
 
@@ -114,47 +96,24 @@ export const useCheckoutStore = defineStore(
 
       } catch (error: any) {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DEBUG ERROR
-        |--------------------------------------------------------------------------
-        */
-
         console.error(
           'CHECKOUT ERROR',
           error
         )
 
-        /*
-        |--------------------------------------------------------------------------
-        | SHOW ERROR MESSAGE
-        |--------------------------------------------------------------------------
-        */
-
         alert(
-
-          error?.response?.data
-            ?.message ??
-
+          error?.response?.data?.message ??
           'Checkout failed'
         )
 
       } finally {
-
-        /*
-        |--------------------------------------------------------------------------
-        | STOP LOADING
-        |--------------------------------------------------------------------------
-        */
 
         loading.value = false
       }
     }
 
     return {
-
       loading,
-
       checkout
     }
   }

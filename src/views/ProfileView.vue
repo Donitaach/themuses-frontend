@@ -240,140 +240,301 @@ const logout = async () => {
 </script>
 
 <template>
-  <div class="h-screen bg-[#FBFBFB] flex overflow-hidden font-raleway text-slate-800">
+  <div
+    class="
+      min-h-screen
+      bg-[#FBFBFB]
+      flex
+      flex-col
+      lg:flex-row
+      font-raleway
+      text-slate-800
+    "
+  >
 
-    <!-- SIDEBAR -->
-    <aside class="w-80 bg-primary text-white flex flex-col justify-between p-12 shrink-0">
-
-      <div>
-
-        <button
-          @click="router.back()"
-          class="text-[10px] tracking-[0.4em] opacity-40 hover:opacity-100 transition uppercase mb-16 block text-left"
-        >
-          ← Back
-        </button>
-
-        <div class="mb-20">
-
-          <h1 class="font-playfair text-4xl tracking-tight leading-none mb-3">
-            The Muses
-          </h1>
-
-          <p class="text-[10px] tracking-[0.5em] uppercase opacity-40">
-            Fine Jewelry
-          </p>
-        </div>
-
-        <nav class="space-y-16">
-
-          <div class="group cursor-pointer">
-
-            <p class="text-[10px] uppercase tracking-[0.3em] text-accent/60 mb-4">
-              01
-            </p>
-
-            <span class="text-xl font-light tracking-[0.1em] border-b border-accent pb-2">
-              Profile
-            </span>
-          </div>
-
-<router-link
-  to="/orders"
+<!-- SIDEBAR PROFILE -->
+<aside
   class="
-    group
-    cursor-pointer
-    opacity-30
-    hover:opacity-100
-    transition
-    block
+    w-full
+    lg:w-[300px]
+    lg:h-screen
+    bg-primary
+    text-white
+    flex
+    flex-col
+    md:flex-row
+    lg:flex-col
+    justify-between
+    items-start
+    md:items-center
+    lg:items-start
+    gap-8
+    md:gap-4
+    px-6
+    py-8
+    md:px-8
+    lg:px-10
+    lg:py-14
+    shrink-0
+    border-b
+    lg:border-b-0
+    lg:border-r
+    border-white/5
   "
 >
+  <div class="w-full flex flex-col md:flex-row lg:flex-col md:items-center lg:items-start md:justify-between lg:justify-start md:gap-8">
+    
+    <!-- BACK BUTTON -->
+    <button
+      @click="router.back()"
+      class="
+        text-[10px]
+        tracking-[0.4em]
+        opacity-40
+        hover:opacity-100
+        transition
+        uppercase
+        block
+        text-left
+        mb-6
+        md:mb-0
+        lg:mb-10
+      "
+    >
+      ← Back
+    </button>
 
-  <p
-    class="
-      text-[10px]
-      uppercase
-      tracking-[0.3em]
-      mb-4
-    "
-  >
-    02
-  </p>
+    <!-- BRANDING -->
+    <div class="mb-8 md:mb-0 lg:mb-16">
+      <h1
+        class="
+          font-playfair
+          text-3xl
+          lg:text-4xl
+          leading-none
+          mb-2
+        "
+      >
+        The Muses
+      </h1>
+      <p
+        class="
+          text-[9px]
+          tracking-[0.5em]
+          uppercase
+          opacity-40
+        "
+      >
+        Fine Jewelry
+      </p>
+    </div>
 
-  <span
-    class="
-      text-xl
-      font-light
-      tracking-[0.1em]
-    "
-  >
-    Orders
-  </span>
-
-</router-link>
-
-        </nav>
+    <!-- NAVIGATION -->
+    <nav class="flex md:flex-row lg:flex-col gap-8 md:gap-10 mt-2 md:mt-0 lg:mt-10">
+      
+      <!-- PROFILE (ACTIVE) -->
+      <div class="group cursor-default">
+        <p
+          class="
+            text-[9px]
+            uppercase
+            tracking-[0.3em]
+            text-accent/60
+            mb-1
+            lg:mb-3
+          "
+        >
+          01
+        </p>
+        <span
+          class="
+            text-lg
+            lg:text-xl
+            font-light
+            tracking-[0.1em]
+            border-b
+            border-accent
+            pb-1
+            lg:pb-2
+          "
+        >
+          Profile
+        </span>
       </div>
 
-      <!-- LOGOUT -->
-      <button
-        @click="logout"
-        class="flex items-center gap-4 group hover:opacity-80 transition mb-4"
+      <!-- ORDERS (LINK) -->
+      <router-link
+        to="/orders"
+        class="
+          block
+          opacity-30
+          hover:opacity-100
+          transition
+        "
       >
-
-        <div class="w-8 h-[1px] bg-red-500/50 group-hover:w-12 transition-all"></div>
-
-        <span class="text-[11px] uppercase tracking-[0.4em] text-red-500 font-bold">
-          Logout
+        <p
+          class="
+            text-[9px]
+            uppercase
+            tracking-[0.3em]
+            mb-1
+            lg:mb-3
+          "
+        >
+          02
+        </p>
+        <span
+          class="
+            text-lg
+            lg:text-xl
+            font-light
+            tracking-[0.1em]
+          "
+        >
+          Orders
         </span>
-      </button>
-    </aside>
+      </router-link>
+
+    </nav>
+  </div>
+
+  <!-- LOGOUT -->
+  <button
+    @click="logout"
+    class="
+      flex
+      items-center
+      gap-4
+      hover:opacity-80
+      transition
+      mt-4
+      md:mt-0
+      lg:mt-16
+      pt-4
+      md:pt-0
+      lg:pt-8
+      w-full
+      md:w-auto
+      border-t
+      md:border-t-0
+      lg:border-t
+      border-white/10
+    "
+  >
+    <div class="w-8 lg:w-10 h-[1px] bg-red-500/50 hidden sm:block" />
+    <span
+      class="
+        text-[10px]
+        uppercase
+        tracking-[0.4em]
+        text-red-500
+        font-bold
+      "
+    >
+      Logout
+    </span>
+  </button>
+</aside>
 
     <!-- MAIN -->
-    <main class="flex-1 flex flex-col min-w-0">
+    <main class="flex-1 flex flex-col">
 
       <!-- COVER -->
-      <div class="h-32 shrink-0 relative overflow-hidden">
+      <div
+        class="
+          h-32
+          relative
+          overflow-hidden
+        "
+      >
 
         <img
           src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2000"
-          class="w-full h-full object-cover grayscale-[15%] opacity-90"
+          class="
+            w-full
+            h-full
+            object-cover
+            grayscale-[15%]
+            opacity-90
+          "
         />
 
-        <div class="absolute inset-0 bg-gradient-to-t from-[#FBFBFB] to-transparent"></div>
+        <div
+          class="
+            absolute
+            inset-0
+            bg-gradient-to-t
+            from-[#FBFBFB]
+            to-transparent
+          "
+        />
+
       </div>
 
       <!-- CONTENT -->
-      <div class="flex-1 px-16 -mt-16 pb-8 relative z-10 flex gap-10 items-start overflow-hidden">
+      <div
+        class="
+          flex-1
+          px-6
+          sm:px-8
+          lg:px-20
+          -mt-12
+          pb-10
+          relative
+          z-10
+          flex
+          flex-col
+          lg:flex-row
+          gap-10
+        "
+      >
 
         <!-- PROFILE CARD -->
-        <div class="w-64 shrink-0 bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.02)] border border-slate-50 p-8 flex flex-col items-center">
+        <div
+          class="
+            w-full
+            lg:w-[260px]
+            bg-white
+            rounded-[2rem]
+            shadow-sm
+            p-8
+            flex
+            flex-col
+            items-center
+            shrink-0
+          "
+        >
 
-          <!-- AVATAR -->
           <div
-            class="relative w-28 h-28 mb-5 group cursor-pointer"
+            class="
+              relative
+              w-28
+              h-28
+              mb-5
+              cursor-pointer
+            "
             @click="triggerFileUpload"
           >
 
             <img
               :src="
                 form.avatar
-                  ? (
-                      form.avatar.startsWith('blob:')
-                        ? form.avatar
-                        : `http://127.0.0.1:8000/storage/${form.avatar}`
-                    )
-                  : '/default-avatar.png'
+                ? (
+                    form.avatar.startsWith('blob:')
+                    ? form.avatar
+                    : `http://127.0.0.1:8000/storage/${form.avatar}`
+                  )
+                : '/default-avatar.png'
               "
-              class="w-full h-full object-cover rounded-full shadow-inner ring-[6px] ring-slate-50"
+              class="
+                w-full
+                h-full
+                object-cover
+                rounded-full
+                ring-[6px]
+                ring-slate-50
+              "
             />
-
-            <div
-              class="absolute inset-0 bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[9px] uppercase tracking-widest backdrop-blur-[2px]"
-            >
-              Edit
-            </div>
 
             <input
               type="file"
@@ -382,143 +543,231 @@ const logout = async () => {
               @change="handleFileUpload"
               accept="image/*"
             />
+
           </div>
 
-          <h2 class="font-playfair text-xl text-primary mb-1 text-center italic leading-tight">
+          <h2
+            class="
+              font-playfair
+              text-2xl
+              italic
+              text-primary
+            "
+          >
             {{ form.name || 'User' }}
           </h2>
 
-          <p class="text-[9px] text-slate-400 uppercase tracking-[0.2em] mb-6 text-center">
+          <p
+            class="
+              text-[10px]
+              uppercase
+              tracking-[0.2em]
+              text-slate-400
+              text-center
+            "
+          >
             {{ form.email }}
           </p>
+
         </div>
 
         <!-- FORM -->
-        <div class="flex-1 bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.02)] border border-slate-50 p-12 flex flex-col h-full max-h-[calc(100vh-140px)]">
+        <div
+          class="
+            flex-1
+            bg-white
+            rounded-[2rem]
+            shadow-sm
+            p-8
+            lg:p-12
+          "
+        >
 
-          <header class="mb-8 shrink-0">
+          <header class="mb-10">
 
-            <h3 class="font-playfair text-3xl text-primary italic mb-1 tracking-tight">
+            <h3
+              class="
+                font-playfair
+                text-4xl
+                italic
+                text-primary
+                mb-2
+              "
+            >
               Account Settings
             </h3>
 
-            <p class="text-[9px] text-slate-400 font-light tracking-[0.1em] uppercase opacity-70">
-              Personal Information & Shipping Address
+            <p
+              class="
+                text-[10px]
+                uppercase
+                tracking-[0.2em]
+                text-slate-400
+              "
+            >
+              Personal Information
             </p>
+
           </header>
 
-          <!-- INPUTS -->
-          <div class="flex-1 overflow-hidden">
+          <div
+            class="
+              grid
+              grid-cols-1
+              lg:grid-cols-2
+              gap-y-10
+              gap-x-12
+            "
+          >
 
-            <div class="grid grid-cols-2 gap-x-10 gap-y-6">
+            <!-- NAME -->
+            <div class="flex flex-col gap-2 w-full lg:max-w-[420px]">
 
-              <!-- NAME -->
-              <div class="flex flex-col gap-2">
+              <label class="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                Full Name
+              </label>
 
-                <label class="text-[9px] uppercase tracking-[0.4em] font-bold text-slate-400">
-                  Full Name
-                </label>
-
-                <input
-                  v-model="form.name"
-                  type="text"
-                  class="border-b border-slate-100 py-2 focus:border-primary outline-none transition-all text-sm font-light italic"
-                />
-              </div>
-
-              <!-- EMAIL -->
-              <div class="flex flex-col gap-2">
-
-                <label class="text-[9px] uppercase tracking-[0.4em] font-bold text-slate-400">
-                  Email Address
-                </label>
-
-                <input
-                  v-model="form.email"
-                  type="email"
-                  class="border-b border-slate-100 py-2 focus:border-primary outline-none transition-all text-sm font-light italic"
-                />
-              </div>
-
-              <!-- PHONE -->
-              <div class="flex flex-col gap-2">
-
-                <label class="text-[9px] uppercase tracking-[0.4em] font-bold text-slate-400">
-                  Phone Number
-                </label>
-
-                <input
-                  v-model="form.phone"
-                  type="text"
-                  class="border-b border-slate-100 py-2 focus:border-primary outline-none transition-all text-sm font-light italic"
-                  placeholder="+62..."
-                />
-              </div>
-
-              <!-- ADDRESS -->
-              <div class="flex flex-col gap-2">
-
-                <label class="text-[9px] uppercase tracking-[0.4em] font-bold text-slate-400">
-                  Home Address
-                </label>
-
-                <textarea
-                  v-model="form.address"
-                  rows="2"
-                  class="border-b border-slate-100 py-1 focus:border-primary outline-none transition-all text-sm font-light italic resize-none"
-                  placeholder="Street, City, Postcode..."
-                ></textarea>
-              </div>
+              <input
+                v-model="form.name"
+                type="text"
+                class="
+                  border-b
+                  border-slate-200
+                  py-3
+                  w-full
+                  outline-none
+                  focus:border-primary
+                "
+              />
 
             </div>
+
+            <!-- EMAIL -->
+            <div class="flex flex-col gap-2 w-full lg:max-w-[420px]">
+
+              <label class="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                Email
+              </label>
+
+              <input
+                v-model="form.email"
+                type="email"
+                class="
+                  border-b
+                  border-slate-200
+                  py-3
+                  w-full
+                  outline-none
+                  focus:border-primary
+                "
+              />
+
+            </div>
+
+            <!-- PHONE -->
+            <div class="flex flex-col gap-2 w-full lg:max-w-[420px]">
+
+              <label class="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                Phone
+              </label>
+
+              <input
+                v-model="form.phone"
+                type="text"
+                class="
+                  border-b
+                  border-slate-200
+                  py-3
+                  w-full
+                  outline-none
+                  focus:border-primary
+                "
+              />
+
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="flex flex-col gap-2 w-full lg:max-w-[420px]">
+
+              <label class="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                Address
+              </label>
+
+              <textarea
+                v-model="form.address"
+                rows="2"
+                class="
+                  border-b
+                  border-slate-200
+                  py-3
+                  resize-none
+                  w-full
+                  outline-none
+                  focus:border-primary
+                "
+              />
+
+            </div>
+
           </div>
 
           <!-- FOOTER -->
-          <div class="mt-4 pt-6 border-t border-slate-50 flex justify-end items-center gap-6 shrink-0">
 
-            <transition name="fade">
+          <div
+            class="
+              mt-12
+              pt-8
+              border-t
+              border-slate-100
+              flex
+              flex-col
+              sm:flex-row
+              justify-between
+              items-center
+              gap-4
+            "
+          >
 
-              <span
-                v-if="success.message"
-                class="text-[9px] text-green-600 uppercase tracking-widest italic font-bold"
-              >
-                ✓ {{ success.message }}
-              </span>
-            </transition>
+            <span
+              v-if="success.message"
+              class="
+                text-green-600
+                text-[10px]
+                uppercase
+              "
+            >
+              ✓ {{ success.message }}
+            </span>
 
             <button
               @click="updateProfile"
               :disabled="loading.value"
-              class="bg-primary text-white px-10 py-3 rounded-full text-[10px] uppercase tracking-[0.3em] font-bold hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50 shadow-lg shadow-primary/10"
+              class="
+                bg-primary
+                text-white
+                px-10
+                py-4
+                rounded-full
+                w-full
+                sm:w-auto
+                hover:opacity-90
+                transition
+              "
             >
-              {{ loading.value ? 'Saving...' : 'Save Changes' }}
+              {{
+                loading.value
+                ? 'Saving...'
+                : 'Save Changes'
+              }}
             </button>
+
           </div>
+
         </div>
 
       </div>
+
     </main>
+
   </div>
 </template>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.5s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-input,
-textarea {
-  background: transparent;
-}
-</style>
-

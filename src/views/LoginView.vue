@@ -153,7 +153,7 @@ const submitLogin = async () => {
               v-model="form.email"
               type="email"
               placeholder="example@gmail.com"
-              class="w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              class="w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 text-primary"
             />
           </div>
 
@@ -168,7 +168,7 @@ const submitLogin = async () => {
               v-model="form.password"
               type="password"
               placeholder="Password"
-              class="w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              class="w-full border border-gray-300 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 text-primary"
             />
           </div>
 
